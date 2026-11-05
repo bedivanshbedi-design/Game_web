@@ -13,7 +13,7 @@ const games={ 'neon-dodge':49, 'orbital-clash':79 };
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.ico':'image/x-icon','.json':'application/json'};
 const send=(ws,msg)=>ws.readyState===1&&ws.send(JSON.stringify(msg));
 const makeCode=()=>randomBytes(3).toString('hex').toUpperCase();
-const roster=r=>r.players.map(p=>({id:p.id,name:p.name,ready:p.ready,finished:p.finishTime!=null}));
+const roster=r=>r.players.map(p=>({id:p.id,name:p.name,ready:p.ready,finished:p.finishTime!=null,score:p.score||0,round:p.round||1}));
 const broadcast=(r,msg)=>r.players.forEach(p=>send(p.ws,msg));
 const json=(res,status,payload)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','Access-Control-Allow-Origin':'*'});res.end(JSON.stringify(payload));};
 const readBody=req=>new Promise((resolve,reject)=>{let b='';req.on('data',c=>{b+=c;if(b.length>1e6)req.destroy()});req.on('end',()=>{try{resolve(b?JSON.parse(b):{})}catch{reject(new Error('Invalid JSON'))}});req.on('error',reject)});
@@ -46,6 +46,7 @@ wss.on('connection',ws=>{let player=null,room=null;ws.on('message',raw=>{let m;t
  if(!room||!player)return;
  if(m.type==='ready'){player.ready=Boolean(m.value);return broadcast(room,{type:'players',players:roster(room),rounds:room.rounds})}
  if(m.type==='start'){if(room.players.length<2)return send(ws,{type:'error',message:'Need at least 2 players'});room.status='countdown';room.startAt=Date.now()+3500;room.players.forEach(p=>p.finishTime=null);broadcast(room,{type:'start',at:room.startAt,rounds:room.rounds});setTimeout(()=>{if(room?.status==='countdown'){room.status='racing';broadcast(room,{type:'race-started',at:Date.now()})}},3500);return}
- if(m.type==='finish'&&room.status==='racing'&&player.finishTime==null){player.finishTime=Math.max(0,Date.now()-room.startAt);broadcast(room,{type:'finished',playerId:player.id,time:player.finishTime,round:Number(m.round)||1});if(room.players.every(p=>p.finishTime!=null))room.status='complete'}
+ if(m.type==='state'&&room.status==='racing'){player.x=Number(m.x)||0;player.y=Number(m.y)||0;player.round=Number(m.round)||1;player.score=Number(m.score)||0;room.players.filter(p=>p!==player).forEach(p=>send(p,{type:'state',playerId:player.id,x:player.x,y:player.y,round:player.round,score:player.score}));return}
+ if(m.type==='finish'&&room.status==='racing'&&player.finishTime==null){player.finishTime=Math.max(0,Date.now()-room.startAt);player.score=Number(m.score)||0;player.round=Number(m.round)||1;broadcast(room,{type:'finished',playerId:player.id,time:player.finishTime,round:player.round,score:player.score});if(room.players.every(p=>p.finishTime!=null))room.status='complete'}
  });ws.on('close',()=>{if(!room||!player)return;room.players=room.players.filter(p=>p!==player);if(room.players.length)broadcast(room,{type:'players',players:roster(room)});else rooms.delete(room.code)})});
 server.listen(PORT,'0.0.0.0',()=>console.log(`GameToli server listening on ${PORT}`));
