@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300">
+<defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#19f5b1"/><stop offset="1" stop-color="#39d9ff"/></linearGradient></defs>
+<rect width="900" height="300" rx="60" fill="#050b14"/>
+<g transform="translate(45 30)"><circle cx="145" cy="100" r="42" fill="#08121e" stroke="url(#g)" stroke-width="10"/><circle cx="145" cy="100" r="14" fill="#fff"/>
+<g fill="#19f5b1"><circle cx="58" cy="68" r="23"/><path d="M20 174c5-48 29-72 63-72s58 24 63 72H20z"/></g>
+<g fill="#39d9ff"><circle cx="232" cy="68" r="23"/><path d="M168 174c5-48 29-72 63-72s58 24 63 72h-126z"/></g>
+<g fill="#b48cff"><circle cx="145" cy="28" r="20"/><path d="M95 190c5-42 22-63 50-63s45 21 50 63H95z"/></g>
+<path d="M79 83l48 16M211 83l-48 16" stroke="#fff" stroke-width="5" opacity=".8"/></g>
+<text x="330" y="140" fill="#fff" font-family="Arial, sans-serif" font-size="78" font-weight="900" letter-spacing="5">GAME<tspan fill="#19f5b1">TOLI</tspan></text>
+<text x="335" y="190" fill="#8ca2ba" font-family="Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="8">APNI GAME. APNI TOLI.</text>
+</svg>
