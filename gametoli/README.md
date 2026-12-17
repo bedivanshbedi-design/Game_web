@@ -1,75 +1,50 @@
-# GameToli — Rival Rush: Core Clash
+# GameToli — Smash Toli 5 Player MVP (Lobby Sync Fix)
 
-A new 2D browser arcade PvP game built for GameToli.
+This version fixes the previous P1/P2-only lobby problem.
 
-## Concept
+## What changed
+- Uses **Supabase Presence** for the live player list instead of relying on one-time hello broadcasts.
+- The room URL contains the **host ID**, so every device knows exactly who the host is.
+- The host's lobby/start state is stored in Presence, so a player joining late can still detect that a match has started.
+- Start is sent through both Presence and Broadcast for redundancy.
+- Shared WhatsApp invite opens directly into the correct room.
+- Host keeps host ownership after refreshing the invite link.
+- Supports 2–5 players.
 
-**RIVAL RUSH: CORE CLASH** is a real-time 2-player side-scrolling race with a Sega-era arcade feel and modern competitive mechanics:
+## Flow
+1. Host clicks CREATE ROOM.
+2. Host shares the generated URL on WhatsApp.
+3. Every player opens that URL and appears in the same live lobby.
+4. Host sees the player count and starts the match.
+5. All connected players receive the same start timestamp.
+6. 2-minute top-down battle begins.
 
-- Two players share a neon course.
-- Auto-run momentum keeps the game fast.
-- A/D or Left/Right changes speed.
-- Space/W jumps over blocks, mines, laser gates and low-ceiling challenges.
-- Core Shards charge a Pulse.
-- Shift fires the Pulse and can knock the rival backward.
-- First player to the Core Citadel wins.
-- No login is required for the match lobby.
-- Room codes are used to create/join matches.
-- Supabase Realtime Broadcast carries the live PvP state.
+## Vercel
+Root Directory:
+`gametoli/frontend`
 
-## Current architecture
+Build Command:
+`npm run build`
 
-- React + TypeScript + Vite
-- Phaser 3.90+
-- Supabase Realtime Broadcast for browser-to-browser multiplayer state
-- Vercel-compatible frontend deployment
+Output Directory:
+`dist`
 
-Supabase Realtime Broadcast is used because it is designed for low-latency client messaging and custom game events. Public channels can be used without requiring player login when public channel access is enabled in the Supabase project.
+Environment variables:
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
 
-## Codespace setup
-
-```bash
-cd /workspaces/Game_web/game-platform/frontend
-npm install
-```
-
-Create `.env.local`:
-
-```env
-VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxxxxxxxxxxxxxxxx
-```
-
-Then:
+## Codespaces
+From `/workspaces/Game_web` replace the active `gametoli` folder with this version, then:
 
 ```bash
-npm run dev
+npm install --prefix gametoli/frontend
+npm run build --prefix gametoli/frontend
+git add .
+git commit -m "Fix Smash Toli multiplayer lobby sync"
+git push origin main
 ```
 
-Production build:
+Then Vercel deploys the new version.
 
-```bash
-npm run build
-```
-
-## Supabase Realtime
-
-No database table is required for the current PvP prototype. The game uses a public Realtime Broadcast channel named:
-
-`rival-rush:<ROOM_CODE>`
-
-If a match stays offline, open Supabase:
-
-**Project → Realtime → Settings**
-
-and make sure the Realtime service is enabled and public channels are allowed.
-
-## Controls
-
-- A / D or Left / Right — control speed
-- Space / W — jump
-- Shift — Pulse attack when charged
-
-## Important scope
-
-This is the first PvP gameplay foundation. The next passes should focus on level design, hit feedback, balancing, matchmaking/presence, anti-cheat/server authority, mobile controls and competitive progression before adding more games.
+## Important Supabase setting
+Realtime must be enabled for the project. This game uses Realtime **Presence** and **Broadcast** only; no database table is required for the lobby.
