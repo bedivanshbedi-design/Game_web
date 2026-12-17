@@ -56,7 +56,8 @@ function makeHoles(seed:number,map:MapId){
 function makeCoins(seed:number,map:MapId,holes:Hole[]=[]){
  const rnd=seeded((seed^0x51ed270b)>>>0),out:Coin[]=[];
  for(let i=0;i<3;i++){
-  let c:Coin|undefined; let tries=0;
+  let c=makePoints((Math.floor(rnd()*0xffffffff))>>>0,1,map,false)[0] as Coin;
+  let tries=0;
   do{
    c=makePoints((Math.floor(rnd()*0xffffffff))>>>0,1,map,false)[0] as Coin;
    tries++;
