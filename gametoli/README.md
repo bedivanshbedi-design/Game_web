@@ -1,50 +1,37 @@
-# GameToli — Smash Toli 5 Player MVP (Lobby Sync Fix)
+# GameToli — Smash Toli 5 Player Coin Rush
 
-This version fixes the previous P1/P2-only lobby problem.
+Updated multiplayer game based on the fixed lobby version.
 
-## What changed
-- Uses **Supabase Presence** for the live player list instead of relying on one-time hello broadcasts.
-- The room URL contains the **host ID**, so every device knows exactly who the host is.
-- The host's lobby/start state is stored in Presence, so a player joining late can still detect that a match has started.
-- Start is sent through both Presence and Broadcast for redundancy.
-- Shared WhatsApp invite opens directly into the correct room.
-- Host keeps host ownership after refreshing the invite link.
-- Supports 2–5 players.
-
-## Flow
-1. Host clicks CREATE ROOM.
-2. Host shares the generated URL on WhatsApp.
-3. Every player opens that URL and appears in the same live lobby.
-4. Host sees the player count and starts the match.
-5. All connected players receive the same start timestamp.
-6. 2-minute top-down battle begins.
+## Gameplay
+- 2–5 players in one room.
+- Host shares the room link through WhatsApp.
+- Every player can edit their display name before the match starts.
+- The arena has a **rigid boundary**; players cannot leave the playable region.
+- 28 gold coins spawn at different positions for every match.
+- The host controls coin collection so the same coin cannot be awarded twice.
+- A player collects a coin by moving over it.
+- Every collected coin = **+1 score**.
+- Live scores are shown at the top of the game.
+- Match duration is 2 minutes.
+- When time reaches zero, the final scoreboard appears with the winner at the top.
 
 ## Vercel
-Root Directory:
-`gametoli/frontend`
-
-Build Command:
-`npm run build`
-
-Output Directory:
-`dist`
+Root Directory: `gametoli/frontend`
+Build Command: `npm run build`
+Output Directory: `dist`
 
 Environment variables:
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_PUBLISHABLE_KEY`
 
 ## Codespaces
-From `/workspaces/Game_web` replace the active `gametoli` folder with this version, then:
-
 ```bash
+cd /workspaces/Game_web
 npm install --prefix gametoli/frontend
 npm run build --prefix gametoli/frontend
 git add .
-git commit -m "Fix Smash Toli multiplayer lobby sync"
+git commit -m "Add Smash Toli coin rush gameplay"
 git push origin main
 ```
 
-Then Vercel deploys the new version.
-
-## Important Supabase setting
-Realtime must be enabled for the project. This game uses Realtime **Presence** and **Broadcast** only; no database table is required for the lobby.
+Realtime Presence and Broadcast are used; no new database table is required.
