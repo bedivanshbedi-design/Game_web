@@ -148,7 +148,7 @@ class Arena extends Phaser.Scene{
   for(const[p,o]of this.objs){const r=this.rem.get(p);if(p!==this.id&&r){o.setVisible(r.alive);o.x=Phaser.Math.Linear(o.x,r.x,.25);o.y=Phaser.Math.Linear(o.y,r.y,.25);this.avatars.get(p)?.setVisible(r.alive).setPosition(o.x,o.y);this.labels.get(p)?.setVisible(r.alive).setPosition(o.x-34,o.y-50);}else{this.avatars.get(p)?.setPosition(o.x,o.y);this.labels.get(p)?.setPosition(o.x-34,o.y-50);}}
   const scores=this.ps.map(p=>`${p.name}: ${p.id===this.id?this.score:(this.rem.get(p.id)?.score||0)}`).join("   |   ");
  }
- shutdown(){window.removeEventListener("gametoli-mobile",this.mobileHandler);super.shutdown();}
+ shutdown(){window.removeEventListener("gametoli-mobile",this.mobileHandler);}
 }
 
 function Game({id,ps,at,duration,target,send,onDone,isHost,coins,holes,map,device}:{id:string;ps:P[];at:number;duration:number;target:number;send:(m:M)=>void;onDone:(scores:Score[])=>void;isHost:boolean;coins:Coin[];holes:Hole[];map:MapId;device:"pc"|"mobile"}){
